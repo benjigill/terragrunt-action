@@ -1,3 +1,4 @@
+# Modified by benjigill, 2026
 name: 'Gruntwork Terragrunt'
 description: 'Setup and execute Terragrunt.'
 author:  'Gruntwork'
@@ -39,6 +40,17 @@ inputs:
     required: false
   github_token:
     description: 'GitHub token for API authentication to avoid rate limits when installing tools'
+    required: false
+  mise_cache:
+    description: 'Enable/disable GitHub Actions cache reads and writes for Mise'
+    default: 'true'
+    required: false
+  mise_cache_save:
+    description: 'Enable/disable GitHub Actions cache writes for Mise'
+    default: 'true'
+    required: false
+  mise_dir:
+    description: 'Optional directory in which Mise stores its data/installations'
     required: false
 
 outputs:
@@ -82,6 +94,9 @@ runs:
       uses: jdx/mise-action@c1ecc8f748cd28cdeabf76dab3cccde4ce692fe4 # v4
       with:
         version: 2026.3.9
+        cache: ${{ inputs.mise_cache }}
+        cache_save: ${{ inputs.mise_cache_save }}
+        mise_dir: ${{ inputs.mise_dir }}
       env:
         MISE_GITHUB_TOKEN: ${{ inputs.github_token || github.token }}
 
@@ -93,6 +108,9 @@ runs:
         tool_versions: |
           terragrunt ${{ inputs.tg_version }}
           ${{ inputs.tofu_version && format('opentofu {0}', inputs.tofu_version) || '' }}
+        cache: ${{ inputs.mise_cache }}
+        cache_save: ${{ inputs.mise_cache_save }}
+        mise_dir: ${{ inputs.mise_dir }}
       env:
         MISE_GITHUB_TOKEN: ${{ inputs.github_token || github.token }}
 

@@ -1,3 +1,5 @@
+<!-- Modified by benjigill, 2026 -->
+
 # terragrunt-action
 
 A GitHub Action for installing and running Terragrunt and OpenTofu.
@@ -22,6 +24,9 @@ Supported GitHub action inputs:
 | tg_add_approve    | Automatically add "-auto-approve" to commands, enabled by default                          | `false`                                                                     | 0/1                 |
 | tg_output_capture | Capture Terragrunt execution output, enabled by default. Set to `0` for very large outputs | `false`                                                                     | 0/1                 |
 | github_token      | GitHub token for API authentication to avoid rate limits                                   | `false`                                                                     | ${{ github.token }} |
+| mise_cache        | Enable/disable GitHub Actions cache reads and writes for Mise                              | `false`                                                                     | true          |
+| mise_cache_save   | Enable/disable GitHub Actions cache writes for Mise                                        | `false`                                                                     | true          |
+| mise_dir          | Optional directory in which Mise stores its data/installations                             | `false`                                                                     | /mnt/work/mise      |
 
 ## Tool Version Management
 
@@ -48,6 +53,49 @@ Supported environment variables:
 | TF_VAR_name            | Define custom variable name as inputs                                                                        |
 | INPUT_PRE_EXEC_number  | Environment variable is utilized to provide custom commands that will be executed before running Terragrunt  |
 | INPUT_POST_EXEC_number | Environment variable is utilized to provide custom commands that will be executed *after* running Terragrunt |
+| MISE_DATA_DIR          | Directory where Mise stores its data/installations (used with persistent self-hosted runners)                |
+
+## Persistent Self-Hosted Runner Configuration
+
+When running this action on self-hosted runners, you can use durable host paths to cache Mise tool installations across workflow runs. This improves performance by avoiding repeated tool downloads and compilations.
+
+To configure persistent Mise caching on self-hosted runners:
+
+1. Set the `mise_dir` input to point to a persistent directory on your host (e.g., `/mnt/ci-cache/mise` or `~/.mise`)
+2. Disable GitHub Actions cache integration by setting `mise_cache: false` and `mise_cache_save: false`
+3. Set the `MISE_DATA_DIR` environment variable to the same path for fallback compatibility
+
+**Note:** GitHub Actions cache is only used when `mise_cache` is enabled. Disabling it prevents cache-related operations and relies solely on the persistent host directory.
+
+Example for self-hosted runner with persistent Mise cache:
+
+```yaml
+name: 'Terragrunt on Self-Hosted'
+on:
+  - pull_request
+
+jobs:
+  plan:
+    runs-on: self-hosted
+    env:
+      MISE_DATA_DIR: /mnt/ci-cache/mise
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@v4
+
+      - name: Plan
+        uses: gruntwork-io/terragrunt-action@v3
+        with:
+          mise_dir: /mnt/ci-cache/mise
+          mise_cache: 'false'
+          mise_cache_save: 'false'
+          tg_version: '0.82.2'
+          tofu_version: '1.10.1'
+          tg_dir: project
+          tg_command: 'plan'
+        env:
+          MISE_DATA_DIR: /mnt/ci-cache/mise
+```
 
 ## Outputs
 
