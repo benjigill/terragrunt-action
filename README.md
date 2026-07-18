@@ -4,6 +4,10 @@
 
 A GitHub Action for installing and running Terragrunt and OpenTofu.
 
+Releases are immutable and semantically versioned — pin to an exact version
+(`@v3.1.0`) or the moving major tag (`@v3`), not `@main`. See
+[RELEASE.md](RELEASE.md) for the release process and how to verify a release.
+
 ## Minimum Supported Version
 
 The current minimum supported version of Terragrunt is 0.77.22.
