@@ -85,7 +85,7 @@ jobs:
       MISE_DATA_DIR: /mnt/ci-cache/mise
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Plan
         uses: gruntwork-io/terragrunt-action@v3
@@ -126,7 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Assuming you have a mise.toml file in your repository.
       - name: Install Terragrunt and OpenTofu
@@ -177,7 +177,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check terragrunt HCL
         uses: gruntwork-io/terragrunt-action@v3
@@ -190,7 +190,7 @@ jobs:
     needs: [ checks ]
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Plan
         uses: gruntwork-io/terragrunt-action@v3
@@ -205,7 +205,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Deploy
         uses: gruntwork-io/terragrunt-action@v3
@@ -231,7 +231,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check terragrunt HCL
         uses: gruntwork-io/terragrunt-action@v3
@@ -246,7 +246,7 @@ jobs:
     needs: [ checks ]
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Plan
         uses: gruntwork-io/terragrunt-action@v3
@@ -263,7 +263,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Deploy
         uses: gruntwork-io/terragrunt-action@v3
@@ -318,7 +318,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Create OpenTofu Plugin Cache Dir
         run: mkdir -p $TF_PLUGIN_CACHE_DIR
