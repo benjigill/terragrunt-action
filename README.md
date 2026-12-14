@@ -324,7 +324,7 @@ jobs:
         run: mkdir -p $TF_PLUGIN_CACHE_DIR
 
       - name: OpenTofu Plugin Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-plugin-cache-${{ hashFiles('**/.terraform.lock.hcl') }}
