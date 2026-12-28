@@ -1,0 +1,21 @@
+[0;90m05:02:01.950[0m [0;32mINFO [0m [0;36mtofu: [0maws_api_gateway_deployment.mcp: Still creating... [10s elapsed], last response: CreateDeployment, BadRequestException: No integration defined for method
+[0;90m05:02:02.100[0m [0;32mINFO [0m [0;36mtofu: [0maws_api_gateway_stage.mcp: Creating...
+[0;90m05:02:02.301[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[1m[31mError: [0m[0m[1mUnsupported argument[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  on main.tf line 7, in resource "terraform_data" "example":[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m   7:   foo = "bar"[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0mAn argument named "foo" is not expected here.[0m
+[0;90m05:02:02.303[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m╵[0m[0m
+
+[0;90m05:02:02.340[0m [0;31mERROR [0m error occurred:
+
+* Failed to execute "tofu apply -auto-approve" in unit
+  Error: Unsupported argument
+
+    on main.tf line 7, in resource "terraform_data" "example":
+    7:   foo = "bar"
+
+  An argument named "foo" is not expected here.
+
+  exit status 1

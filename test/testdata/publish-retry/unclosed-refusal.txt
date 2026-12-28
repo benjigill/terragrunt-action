@@ -1,0 +1,14 @@
+[0;90m05:02:02.301[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[1m[31mError: [0m[0m[1mcreating API Gateway Deployment: operation error API Gateway: CreateDeployment, https response error StatusCode: 400, RequestID: 00000000-0000-0000-0000-000000000000, BadRequestException: No integration defined for method[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  with aws_api_gateway_deployment.mcp,[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  on main.tf line 42, in resource "aws_api_gateway_deployment" "mcp":[0m
+
+[0;90m05:02:02.330[0m [0;31mERROR [0m error occurred:
+
+* Failed to execute "tofu apply -auto-approve" in unit
+  Error: creating API Gateway Deployment: operation error API Gateway: CreateDeployment, https response error StatusCode: 400, RequestID: 00000000-0000-0000-0000-000000000000, BadRequestException: No integration defined for method
+    with aws_api_gateway_deployment.mcp,
+    on main.tf line 42, in resource "aws_api_gateway_deployment" "mcp":
+    42: resource "aws_api_gateway_deployment" "mcp" {
+
+  exit status 1
