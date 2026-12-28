@@ -74,7 +74,7 @@ function is_publish_refusal_block {
   fi
   if [[ "${block}" == "Error: local-exec provisioner error"* ]]; then
     # the failed script is echoed before the exit status, so only the text after the last one counts
-    tail="${block##*': exit status '}"
+    tail="${block##*"': exit status "}"
     [[ "${tail}" =~ ${exit_pattern} && "${tail}" == *"${script_message}"* ]]
     return
   fi

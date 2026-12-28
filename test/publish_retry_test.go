@@ -25,6 +25,7 @@ const (
 
 	fixtureResourceRefused = "resource-refused.txt"
 	fixtureLocalExecFail   = "local-exec-refused.txt"
+	fixtureLocalExecStatus = "local-exec-refused-then-status.txt"
 	fixtureSuccess         = "success.txt"
 	fixtureOtherError      = "other-error.txt"
 	fixtureRefusalAndOther = "refusal-and-other-error.txt"
@@ -101,6 +102,14 @@ func TestPublishRetryScenarios(t *testing.T) {
 			name:        "a publish script is refused once",
 			command:     "apply",
 			runs:        []publishRetryRun{{fixtureLocalExecFail, 1}, {fixtureSuccess, 0}},
+			wantRuns:    2,
+			wantExit:    0,
+			wantRetries: 1,
+		},
+		{
+			name:        "a publish script prints an exit status after the refusal",
+			command:     "apply",
+			runs:        []publishRetryRun{{fixtureLocalExecStatus, 1}, {fixtureSuccess, 0}},
 			wantRuns:    2,
 			wantExit:    0,
 			wantRetries: 1,
