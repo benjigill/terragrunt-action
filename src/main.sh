@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by benjigill, 2026
 set -e
 [[ "${TRACE}" == "1" ]] && set -x
 
@@ -26,20 +27,89 @@ function clean_multiline_text {
   echo "${output}"
 }
 
-# run terragrunt commands in specified directory
-# arguments: directory and terragrunt command
+# print the error blocks of a terragrunt log for the publish retry, one per line:
+# colours removed, each block from a "│ Error: " line to its "╵" line, the text
+# before the "│" dropped on every line, the lines joined with single spaces.
+# A block that never reaches its "╵" prints UNCLOSED instead.
+function read_error_blocks {
+  local -r log_file="$1"
+  clean_colors "$(cat "${log_file}")" | awk '
+    BEGIN { bar = "│"; inblock = 0 }
+    function flush(   s) {
+      s = text
+      gsub(/ +/, " ", s)
+      sub(/^ /, "", s)
+      sub(/ $/, "", s)
+      print s
+    }
+    index($0, "│ Error: ") > 0 {
+      if (inblock) print "UNCLOSED"
+      inblock = 1
+      text = ""
+    }
+    inblock {
+      line = $0
+      p = index(line, bar)
+      if (p > 0) line = substr(line, p + length(bar))
+      if (index($0, "╵") > 0) { flush(); inblock = 0; next }
+      text = text " " line
+    }
+    END { if (inblock) print "UNCLOSED" }
+  '
+}
+
+# whether one error block (see read_error_blocks) is the publish refusal, in one of
+# the two forms the retry waits out: the aws_api_gateway_deployment resource, or a
+# local-exec provisioner whose own output (after the last exit status) holds the refusal
+function is_publish_refusal_block {
+  local -r block="$1"
+  local -r api_pattern='CreateDeployment, .*BadRequestException: No integration defined for method'
+  local -r exit_pattern='^[0-9]+\. Output: '
+  local -r script_message='calling the CreateDeployment operation: No integration defined for method'
+  local tail
+
+  if [[ "${block}" == "Error: creating API Gateway Deployment:"* ]]; then
+    [[ "${block}" =~ ${api_pattern} ]]
+    return
+  fi
+  if [[ "${block}" == "Error: local-exec provisioner error"* ]]; then
+    # the failed script is echoed before the exit status, so only the text after the last one counts
+    tail="${block##*"': exit status "}"
+    [[ "${tail}" =~ ${exit_pattern} && "${tail}" == *"${script_message}"* ]]
+    return
+  fi
+  return 1
+}
+
+# whether a terragrunt log holds at least one error block and only publish refusals
+# arguments: log file
+function is_publish_refusal {
+  local -r log_file="$1"
+  local block
+  local count=0
+
+  while IFS= read -r block; do
+    if [[ "${block}" == "UNCLOSED" ]] || ! is_publish_refusal_block "${block}"; then
+      return 1
+    fi
+    count=$((count + 1))
+  done < <(read_error_blocks "${log_file}")
+
+  [[ ${count} -gt 0 ]]
+}
+
+# run terragrunt command in the current directory
+# arguments: terragrunt command
 # output variables:
 # terragrunt_log_file path to log file
 # terragrunt_exit_code exit code of terragrunt command
 function run_terragrunt {
-  local -r dir="$1"
   local -a command
-  read -ra command <<< "$2"
+  read -ra command <<< "$1"
 
   # terragrunt_log_file can be used later as file with execution output
   terragrunt_log_file=$(mktemp)
 
-  cd "${dir}"
   terragrunt "${command[@]}" 2>&1 | tee "${terragrunt_log_file}"
   # terragrunt_exit_code can be used later to determine if execution was successful
   terragrunt_exit_code=${PIPESTATUS[0]}
@@ -168,7 +238,24 @@ function main {
     fi
   fi
 
-  run_terragrunt "${tg_dir}" "${tg_command_and_args}"
+  # every attempt runs in the terragrunt directory, so change into it once
+  cd "${tg_dir}"
+
+  # a publish refused for a missing integration is retried, at most three times,
+  # when the command is apply; runs counts the runs made so far
+  local -r publish_retry_max=3
+  local -r publish_retry_delay="${PUBLISH_RETRY_DELAY_SECONDS:-30}"
+  local runs=1
+  run_terragrunt "${tg_command_and_args}"
+  while [[ "${terragrunt_exit_code}" != "0" && "${runs}" -le "${publish_retry_max}" && "${tg_command}" == apply* ]] && is_publish_refusal "${terragrunt_log_file}"; do
+    local retry_message="Publish retry ${runs} of ${publish_retry_max}: API Gateway refused CreateDeployment, no integration defined for method; waiting ${publish_retry_delay}s, then running apply again"
+    log "${retry_message}"
+    echo "::warning title=Publish retry::${retry_message}"
+    rm -f "${terragrunt_log_file}"
+    sleep "${publish_retry_delay}"
+    runs=$((runs + 1))
+    run_terragrunt "${tg_command_and_args}"
+  done
   setup_post_exec
 
   local -r log_file="${terragrunt_log_file}"

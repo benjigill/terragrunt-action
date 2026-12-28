@@ -1,0 +1,16 @@
+[0;90m05:02:02.301[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[1m[31mError: [0m[0m[1mlocal-exec provisioner error[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  with terraform_data.apigw_deploy,[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  on main.tf line 2, in resource "terraform_data" "apigw_deploy":[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0mError running command 'set -euo pipefail[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  printf 'An error occurred (BadRequestException) when calling the CreateDeployment operation: No integration defined for method\n' >&2[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  exit 1[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m': exit status 1. Output: [0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m  upload failed: no space left on device[0m
+[0;90m05:02:02.302[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m│[0m [0m[0m
+[0;90m05:02:02.303[0m [0;31mSTDERR[0m [0;36mtofu: [0m[31m╵[0m[0m
+
+[0;90m05:02:02.330[0m [0;31mERROR [0m error occurred:
+
+* Failed to execute "tofu apply -auto-approve" in unit
+  exit status 1

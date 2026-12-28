@@ -110,6 +110,12 @@ Outputs of GitHub action:
 | tg_action_exit_code | Terragrunt exit code            |
 | tg_action_output    | Terragrunt output as plain text. Only emitted when `tg_output_capture` is `1` (the default) |
 
+## Publish Retries
+
+An `apply` that fails only because API Gateway refused a deployment with `No integration defined for method` is run again, because another service was adding routes to the shared API at the same moment. This covers the `aws_api_gateway_deployment` resource and a `local-exec` provisioner whose `aws apigateway create-deployment` was refused. Any other failure, a `plan`, or an error the action cannot read fails at once as before.
+
+The command runs at most three more times (four in all) with a 30 second wait before each retry. Each retry writes a log line and a `::warning` annotation. The exit code, `tg_action_exit_code`, `tg_action_output` and the pull request comment come from the last run. Set `PUBLISH_RETRY_DELAY_SECONDS` to change the wait.
+
 ## Usage
 
 ### Example 1: As an installation action (without command execution)
